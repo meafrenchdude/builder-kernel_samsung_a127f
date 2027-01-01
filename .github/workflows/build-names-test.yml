@@ -29,23 +29,41 @@ jobs:
 
       - name: Localversion
         id: localversion
+        env:
+          LOCALVERSION_INPUT: ${{ inputs.LOCALVERSION }}
+          BETA: ${{ inputs.BETA }}
+          BETA_TAG: ${{ inputs.BETA_TAG }}
         run: |
-          # Apply localversion from workflow input
-          if [ "${{ github.event.inputs.BETA }}" = "true" ]; then
-            export LOCALVERSION="${{ github.event.inputs.LOCALVERSION }}-beta${{ github.event.inputs.BETA_TAG }}"
+          if [ -z "$LOCALVERSION_INPUT" ]; then
+            LOCALVERSION="-AFrenchKernel_Fleur-Dev_Unknown"
+          elif [ "$BETA" = "true" ]; then
+            LOCALVERSION="$LOCALVERSION_INPUT"
+            if [ -n "$BETA_TAG" ]; then
+              LOCALVERSION="${LOCALVERSION}-beta${BETA_TAG}"
+            fi
           else
-            export LOCALVERSION="-AFrenchKernel_Fleur-Dev_Unknown"
+            LOCALVERSION="$LOCALVERSION_INPUT"
           fi
 
           echo "LOCALVERSION=$LOCALVERSION" >> "$GITHUB_ENV"
           echo "$LOCALVERSION"
 
       - name: AnyKernel3 name
+        env:
+          AK3_INPUT: ${{ inputs.AK3_VER }}
+          BETA: ${{ inputs.BETA }}
+          BETA_TAG: ${{ inputs.BETA_TAG }}
         run: |
-          if [ "${{ github.event.inputs.BETA }}" = "true" ]; then
-            AK3_NAME="${{ github.event.inputs.AK3_VER }}-b${{ github.event.inputs.BETA_TAG }}"
-          else
+          if [ -z "$AK3_INPUT" ]; then
             AK3_NAME="AFrenchKernel_Fusee-Dev_Unknown"
+          elif [ "$BETA" = "true" ]; then
+            AK3_NAME="$AK3_INPUT"
+            if [ -n "$BETA_TAG" ]; then
+              AK3_NAME="${AK3_NAME}-b${BETA_TAG}"
+            fi
+          else
+            AK3_NAME="$AK3_INPUT"
           fi
+
           echo "AK3_NAME=$AK3_NAME" >> "$GITHUB_ENV"
           echo "$AK3_NAME"
