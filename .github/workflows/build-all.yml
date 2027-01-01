@@ -1,0 +1,111 @@
+name: Build Selected Kernels
+
+on:
+  workflow_dispatch:
+    inputs:
+      BUILD_NORMAL:
+        description: Build build.yml
+        type: boolean
+        required: false
+        default: false
+      BUILD_KSUN:
+        description: Build build-ksun.yml
+        type: boolean
+        required: false
+        default: false
+      BUILD_KSUN_DEV:
+        description: Build build-ksun-dev.yml
+        type: boolean
+        required: false
+        default: false
+      BUILD_KSUN_SUSFS:
+        description: Build build-ksun-susfs.yml
+        type: boolean
+        required: false
+        default: false
+      BUILD_KSUN_SUSFS_DEV:
+        description: Build build-ksun-susfs-dev.yml
+        type: boolean
+        required: false
+        default: false
+      LOCALVERSION:
+        description: Enter the version for the kernel localversion
+        type: string
+        required: true
+      AK3_VER:
+        description: Enter the version for the AnyKernel3 artifact
+        type: string
+        required: true
+      BETA_TAG:
+        description: Optional beta tag
+        type: string
+        required: false
+      CCACHE:
+        description: Enable ccache
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_NORMAL: ${{ inputs.BUILD_NORMAL }}
+      BUILD_KSUN: ${{ inputs.BUILD_KSUN }}
+      BUILD_KSUN_DEV: ${{ inputs.BUILD_KSUN_DEV }}
+      BUILD_KSUN_SUSFS: ${{ inputs.BUILD_KSUN_SUSFS }}
+      BUILD_KSUN_SUSFS_DEV: ${{ inputs.BUILD_KSUN_SUSFS_DEV }}
+      LOCALVERSION: ${{ inputs.LOCALVERSION }}
+      AK3_VER: ${{ inputs.AK3_VER }}
+      BETA_TAG: ${{ inputs.BETA_TAG }}
+      CCACHE: ${{ inputs.CCACHE }}
+    steps:
+      - name: Confirm at least one workflow is selected
+        run: |
+          if [ "${BUILD_NORMAL}" != "true" ] && \
+             [ "${BUILD_KSUN}" != "true" ] && \
+             [ "${BUILD_KSUN_DEV}" != "true" ] && \
+             [ "${BUILD_KSUN_SUSFS}" != "true" ] && \
+             [ "${BUILD_KSUN_SUSFS_DEV}" != "true" ]; then
+            echo "No workflows selected." >&2
+            exit 1
+          fi
+
+      - name: Trigger selected workflows
+        run: |
+          set -e
+
+          if [ "${BUILD_NORMAL}" = "true" ]; then
+            gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+              -f LOCALVERSION="$LOCALVERSION" -f AK3_VER="$AK3_VER" \
+              -f BETA_TAG="$BETA_TAG" -F CCACHE="$CCACHE"
+          fi
+
+          if [ "${BUILD_KSUN}" = "true" ]; then
+            gh workflow run build-ksun.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+              -f LOCALVERSION="$LOCALVERSION" -f AK3_VER="$AK3_VER" \
+              -f BETA_TAG="$BETA_TAG" -F CCACHE="$CCACHE"
+          fi
+
+          if [ "${BUILD_KSUN_DEV}" = "true" ]; then
+            gh workflow run build-ksun-dev.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+              -f LOCALVERSION="$LOCALVERSION" -f AK3_VER="$AK3_VER" \
+              -f BETA_TAG="$BETA_TAG" -F CCACHE="$CCACHE"
+          fi
+
+          if [ "${BUILD_KSUN_SUSFS}" = "true" ]; then
+            gh workflow run build-ksun-susfs.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+              -f LOCALVERSION="$LOCALVERSION" -f AK3_VER="$AK3_VER" \
+              -f BETA_TAG="$BETA_TAG" -F CCACHE="$CCACHE"
+          fi
+
+          if [ "${BUILD_KSUN_SUSFS_DEV}" = "true" ]; then
+            gh workflow run build-ksun-susfs-dev.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+              -f LOCALVERSION="$LOCALVERSION" -f AK3_VER="$AK3_VER" \
+              -f BETA_TAG="$BETA_TAG" -F CCACHE="$CCACHE"
+          fi
