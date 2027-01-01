@@ -1,0 +1,51 @@
+name: Test AK3 an Localversion names
+
+on:
+  workflow_dispatch:
+    inputs:
+      LOCALVERSION:
+        description: Kernel localversion
+        required: true
+        default: "-AFrenchKernel_Fleur_Dev_v"
+      AK3_VER:
+        description: Enter custom name for AnyKernel3 artifact
+        required: true
+        default: "AFrenchKernel_Fleur_Dev_v"
+      BETA:
+        description: Beta build
+        type: boolean
+        required: false
+        default: true
+      BETA_TAG:
+        description: Beta Tag
+        type: string
+        required: false
+
+jobs:
+  build-kernel:
+    runs-on: ubuntu-24.04
+
+    steps:
+
+      - name: Localversion
+        id: localversion
+        run: |
+          # Apply localversion from workflow input
+          if [ "${{ github.event.inputs.BETA }}" = "true" ]; then
+            export LOCALVERSION="${{ github.event.inputs.LOCALVERSION }}-beta${{ github.event.inputs.BETA_TAG }}"
+          else
+            export LOCALVERSION="-AFrenchKernel_Fleur-Dev_Unknown"
+          fi
+
+          echo "LOCALVERSION=$LOCALVERSION" >> "$GITHUB_ENV"
+          echo "$LOCALVERSION"
+
+      - name: AnyKernel3 name
+        run: |
+          if [ "${{ github.event.inputs.BETA }}" = "true" ]; then
+            AK3_NAME="${{ github.event.inputs.AK3_VER }}-b${{ github.event.inputs.BETA_TAG }}"
+          else
+            AK3_NAME="AFrenchKernel_Fusee-Dev_Unknown"
+          fi
+          echo "AK3_NAME=$AK3_NAME" >> "$GITHUB_ENV"
+          echo "$AK3_NAME"
