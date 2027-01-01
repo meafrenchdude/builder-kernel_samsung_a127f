@@ -7,7 +7,7 @@ on:
         description: Kernel localversion
         required: true
         default: "-AFrenchKernel_Fleur_Dev_v"
-      AK3_NAME:
+      AK3_VER:
         description: Enter custom name for AnyKernel3 artifact
         required: true
         default: "AFrenchKernel_Fleur_Dev_v"
@@ -109,13 +109,10 @@ jobs:
           echo "PATH=$PATH"
 
           # Apply localversion from workflow input
-          if [ -n "${{ github.event.inputs.LOCALVERSION }}" ]; then
-            export LOCALVERSION="${{ github.event.inputs.LOCALVERSION }}"
+          if [ "${{ github.event.inputs.BETA }}" = "true" ]; then
+            export LOCALVERSION="${{ github.event.inputs.LOCALVERSION }}-beta${{ github.event.inputs.BETA_TAG }}"
           else
             export LOCALVERSION="-AFrenchKernel_Fleur-Dev_Unknown"
-            if [ "${{ github.event.inputs.BETA }}" = "true" ]; then
-              export LOCALVERSION="${LOCALVERSION}-beta${{ github.event.inputs.BETA_TAG }}"
-            fi
           fi
 
           bash $(pwd)/build_kernel.sh kernel --jobs $(nproc --all) $DEFCONFIG 2>&1 | tee build.log
@@ -176,13 +173,10 @@ jobs:
         if: success()
         run: |
           cp arch/arm64/boot/Image anykernel3/
-          if [ -n "${{ github.event.inputs.AK3_VER }}" ]; then
-            AK3_NAME="${{ github.event.inputs.AK3_VER }}"
+          if [ "${{ github.event.inputs.BETA }}" = "true" ]; then
+            AK3_NAME="${{ github.event.inputs.AK3_VER }}-b${{ github.event.inputs.BETA_TAG }}"
           else
-            AK3_NAME="AFrenchKernel_Fleur-Dev_Unknown"
-            if [ "${{ github.event.inputs.BETA }}" = "true" ]; then
-              AK3_NAME="${AK3_NAME}-b${{ github.event.inputs.BETA_TAG }}"
-            fi
+            AK3_NAME="AFrenchKernel_Fusee-Dev_Unknown"
           fi
           echo "AK3_NAME=$AK3_NAME" >> "$GITHUB_ENV"
 
