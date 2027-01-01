@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       LOCALVERSION:
-        description: Kernel localversion
-        required: false
+        description: Enter the version for the kernel's localversion.
+        required: true
       AK3_VER:
-        description: Enter custom name for AnyKernel3 artifact
-        required: false
+        description: Enter the version for the AnyKernel3 artifact.
+        required: true
       BETA_TAG:
-        description: Beta Tag
+        description: If the build is a beta build, enter the tag here.
         type: string
         required: false
 
@@ -36,7 +36,8 @@ jobs:
           fi
 
           echo "LOCALVERSION=$LOCALVERSION" >> "$GITHUB_ENV"
-          echo "$LOCALVERSION"
+          echo "Localversion: $LOCALVERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "Localversion: $LOCALVERSION"
 
       - name: AnyKernel3 name
         env:
@@ -53,4 +54,5 @@ jobs:
           fi
 
           echo "AK3_NAME=$AK3_NAME" >> "$GITHUB_ENV"
-          echo "$AK3_NAME"
+          echo "AnyKernel3 Artifact Name: $AK3_NAME" >> "$GITHUB_STEP_SUMMARY"
+          echo "AnyKernel3 Artifact Name: $AK3_NAME"
