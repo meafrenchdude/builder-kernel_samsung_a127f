@@ -4,20 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       LOCALVERSION:
-        description: Kernel localversion
+        description: Enter the version for the kernel's localversion.
+        type: string
         required: true
-        default: "-AFrenchKernel_Eclat_v"
-      AK3_NAME:
-        description: Enter custom name for AnyKernel3 artifact
+      AK3_VER:
+        description: Enter the version for the AnyKernel3 artifact.
+        type: string
         required: true
-        default: "AFrenchKernel_Eclat_v"
-      BETA:
-        description: Beta build
-        type: boolean
-        required: false
-        default: true
       BETA_TAG:
-        description: Beta Tag
+        description: If the build is a beta build, enter the tag here.
         type: string
         required: false
       CCACHE:
@@ -71,6 +66,9 @@ jobs:
 
       - name: Build kernel
         id: buildKernel
+        env:
+          LOCALVERSION_INPUT: ${{ inputs.LOCALVERSION }}
+          BETA_TAG: ${{ inputs.BETA_TAG }}
         run: |
           set -o pipefail
           export PATH=$(pwd)/toolchains/clang/bin:$PATH
@@ -109,14 +107,20 @@ jobs:
           echo "PATH=$PATH"
 
           # Apply localversion from workflow input
-          if [ -n "${{ github.event.inputs.LOCALVERSION }}" ]; then
-            export LOCALVERSION="${{ github.event.inputs.LOCALVERSION }}"
+          if [ -z "$LOCALVERSION_INPUT" ]; then
+            LOCALVERSION="-AFrenchKernel_Eclat_Unknown"
           else
-            export LOCALVERSION="-AFrenchKernel_Eclat_Unknown"
-            if [ "${{ github.event.inputs.BETA }}" = "true" ]; then
-              export LOCALVERSION="${LOCALVERSION}-beta${{ github.event.inputs.BETA_TAG }}"
+            LOCALVERSION="-AFrenchKernel_Eclat_v${LOCALVERSION_INPUT}"
+            if [ -n "$BETA_TAG" ]; then
+              LOCALVERSION="${LOCALVERSION}-beta${BETA_TAG}"
             fi
           fi
+
+          export LOCALVERSION
+          echo "LOCALVERSION=$LOCALVERSION" >> "$GITHUB_ENV"
+          echo "Localversion: $LOCALVERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "Localversion: $LOCALVERSION"
+
           bash $(pwd)/build_kernel.sh kernel --jobs $(nproc --all) $DEFCONFIG 2>&1 | tee build.log
 
           if [ "${{ github.event.inputs.CCACHE }}" = "true" ]; then
@@ -164,33 +168,43 @@ jobs:
             arch/arm64/boot/dts/samsung/*.dtb
 
       - name: Copy Image to AnyKernel3 and prepare the AnyKernel3 name
+        id: prepare-ak3
         if: success()
+        env:
+          AK3_INPUT: ${{ inputs.AK3_VER }}
+          BETA_TAG: ${{ inputs.BETA_TAG }}
         run: |
           cp arch/arm64/boot/Image anykernel3/
-          if [ -n "${{ github.event.inputs.AK3_VER }}" ]; then
-            AK3_NAME="${{ github.event.inputs.AK3_VER }}"
-          else
+          if [ -z "$AK3_INPUT" ]; then
             AK3_NAME="AFrenchKernel_Eclat_Unknown"
-            if [ "${{ github.event.inputs.BETA }}" = "true" ]; then
-              AK3_NAME="${AK3_NAME}-b${{ github.event.inputs.BETA_TAG }}"
+          else
+            AK3_NAME="AFrenchKernel_Eclat_v${AK3_INPUT}"
+            if [ -n "$BETA_TAG" ]; then
+              AK3_NAME="${AK3_NAME}-b${BETA_TAG}"
             fi
           fi
+
           echo "AK3_NAME=$AK3_NAME" >> "$GITHUB_ENV"
+          echo "ak3_name=$AK3_NAME" >> "$GITHUB_OUTPUT"
+          echo "AnyKernel3 Artifact Name: $AK3_NAME" >> "$GITHUB_STEP_SUMMARY"
+          echo "AnyKernel3 Artifact Name: $AK3_NAME"
 
       - name: Upload AnyKernel3
         if: success()
         uses: actions/upload-artifact@v7
         with:
-          name: AnyKernel3-${{ github.event.inputs.AK3_NAME }}
+          name: AnyKernel3-${{ steps.prepare-ak3.outputs.ak3_name }}
           path: anykernel3/*
           compression-level: 9
 
       - name: Create AnyKernel3 ZIP
-        if: success() 
+        if: success()
+        env:
+          AK3_NAME: ${{ steps.prepare-ak3.outputs.ak3_name }}
         run: |
           cd anykernel3
-          zip -r9 "AnyKernel3-${{ github.event.inputs.AK3_NAME }}.zip" ./*
-          ls -lh "AnyKernel3-${{ github.event.inputs.AK3_NAME }}.zip"
+          zip -r9 "AnyKernel3-${AK3_NAME}.zip" ./*
+          ls -lh "AnyKernel3-${AK3_NAME}.zip"
 
       - name: Generate changelog
         id: changelog
