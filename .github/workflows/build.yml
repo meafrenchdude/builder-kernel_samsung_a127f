@@ -7,7 +7,7 @@ on:
         description: Kernel localversion
         required: true
         default: "-AFrenchKernel_Eclat_v"
-      AK3_VER:
+      AK3_NAME:
         description: Enter custom name for AnyKernel3 artifact
         required: true
         default: "AFrenchKernel_Eclat_v"
@@ -118,6 +118,7 @@ jobs:
             fi
           fi
           bash $(pwd)/build_kernel.sh kernel --jobs $(nproc --all) $DEFCONFIG 2>&1 | tee build.log
+          ls -lh build.log && wc -l build.log
 
           if [ "${{ github.event.inputs.CCACHE }}" = "true" ]; then
             echo "=== ccache stats after build ==="
