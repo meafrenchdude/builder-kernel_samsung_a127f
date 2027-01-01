@@ -28,7 +28,7 @@ on:
 
 jobs:
   build-kernel:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout Kernel Source
@@ -118,7 +118,6 @@ jobs:
             fi
           fi
           bash $(pwd)/build_kernel.sh kernel --jobs $(nproc --all) $DEFCONFIG 2>&1 | tee build.log
-          ls -lh build.log && wc -l build.log
 
           if [ "${{ github.event.inputs.CCACHE }}" = "true" ]; then
             echo "=== ccache stats after build ==="
