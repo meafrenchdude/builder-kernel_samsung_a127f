@@ -9,11 +9,6 @@ on:
       AK3_VER:
         description: Enter custom name for AnyKernel3 artifact
         required: false
-      BETA:
-        description: Beta build
-        type: boolean
-        required: false
-        default: true
       BETA_TAG:
         description: Beta Tag
         type: string
@@ -29,14 +24,13 @@ jobs:
         id: localversion
         env:
           LOCALVERSION_INPUT: ${{ inputs.LOCALVERSION }}
-          BETA: ${{ inputs.BETA }}
           BETA_TAG: ${{ inputs.BETA_TAG }}
         run: |
           if [ -z "$LOCALVERSION_INPUT" ]; then
             LOCALVERSION="-AFrenchKernel_Fleur-Dev_Unknown"
           else
             LOCALVERSION="-AFrenchKernel_Fleur_Dev_v${LOCALVERSION_INPUT}"
-            if [ "$BETA" = "true" ] && [ -n "$BETA_TAG" ]; then
+            if [ -n "$BETA_TAG" ]; then
               LOCALVERSION="${LOCALVERSION}-beta${BETA_TAG}"
             fi
           fi
@@ -47,14 +41,13 @@ jobs:
       - name: AnyKernel3 name
         env:
           AK3_INPUT: ${{ inputs.AK3_VER }}
-          BETA: ${{ inputs.BETA }}
           BETA_TAG: ${{ inputs.BETA_TAG }}
         run: |
           if [ -z "$AK3_INPUT" ]; then
-            AK3_NAME="AFrenchKernel_Fusee-Dev_Unknown"
+            AK3_NAME="AFrenchKernel_Fleur_Dev_Unknown"
           else
             AK3_NAME="AFrenchKernel_Fleur_Dev_v${AK3_INPUT}"
-            if [ "$BETA" = "true" ] && [ -n "$BETA_TAG" ]; then
+            if [ -n "$BETA_TAG" ]; then
               AK3_NAME="${AK3_NAME}-b${BETA_TAG}"
             fi
           fi
