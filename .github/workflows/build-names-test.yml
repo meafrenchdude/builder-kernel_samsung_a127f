@@ -5,12 +5,10 @@ on:
     inputs:
       LOCALVERSION:
         description: Kernel localversion
-        required: true
-        default: "-AFrenchKernel_Fleur_Dev_v"
+        required: false
       AK3_VER:
         description: Enter custom name for AnyKernel3 artifact
-        required: true
-        default: "AFrenchKernel_Fleur_Dev_v"
+        required: false
       BETA:
         description: Beta build
         type: boolean
@@ -36,13 +34,11 @@ jobs:
         run: |
           if [ -z "$LOCALVERSION_INPUT" ]; then
             LOCALVERSION="-AFrenchKernel_Fleur-Dev_Unknown"
-          elif [ "$BETA" = "true" ]; then
-            LOCALVERSION="$LOCALVERSION_INPUT"
-            if [ -n "$BETA_TAG" ]; then
+          else
+            LOCALVERSION="-AFrenchKernel_Fleur_Dev_v${LOCALVERSION_INPUT}"
+            if [ "$BETA" = "true" ] && [ -n "$BETA_TAG" ]; then
               LOCALVERSION="${LOCALVERSION}-beta${BETA_TAG}"
             fi
-          else
-            LOCALVERSION="$LOCALVERSION_INPUT"
           fi
 
           echo "LOCALVERSION=$LOCALVERSION" >> "$GITHUB_ENV"
@@ -56,13 +52,11 @@ jobs:
         run: |
           if [ -z "$AK3_INPUT" ]; then
             AK3_NAME="AFrenchKernel_Fusee-Dev_Unknown"
-          elif [ "$BETA" = "true" ]; then
-            AK3_NAME="$AK3_INPUT"
-            if [ -n "$BETA_TAG" ]; then
+          else
+            AK3_NAME="AFrenchKernel_Fleur_Dev_v${AK3_INPUT}"
+            if [ "$BETA" = "true" ] && [ -n "$BETA_TAG" ]; then
               AK3_NAME="${AK3_NAME}-b${BETA_TAG}"
             fi
-          else
-            AK3_NAME="$AK3_INPUT"
           fi
 
           echo "AK3_NAME=$AK3_NAME" >> "$GITHUB_ENV"
